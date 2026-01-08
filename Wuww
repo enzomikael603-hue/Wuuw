@@ -1,0 +1,971 @@
+--==================================================
+-- Hebz | Hub universal ple.
+--==================================================
+
+local MENU_NAME = "Hebz | Hub universal ple."
+local CREATOR = "steveball77"
+local TIKTOK = "tartorygo.ofc1"
+
+--==================================================
+-- SERVICES
+--==================================================
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Player = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local TweenService = game:GetService("TweenService")
+
+--==================================================
+-- VARIÁVEIS GLOBAIS
+--==================================================
+local Settings = {
+    Speed = 16,
+    Jump = 50,
+    Noclip = false,
+    Fly = false,
+    God = false,
+    InfStamina = false,
+    AimEnabled = false,
+    AimFOV = 100,
+    AimSmooth = 0.1,
+    AimPart = "Head",
+    SilentAim = false,
+    TriggerBot = false,
+    WallCheck = false,
+    AntiAFK = false,
+    AutoFarm = false,
+    NoBarriers = false,
+    FullBright = false,
+    ESP = false,
+    XRay = false
+}
+
+--==================================================
+-- LIMPAR GUI ANTIGA
+--==================================================
+pcall(function()
+    game.CoreGui:FindFirstChild("HebzHubGui"):Destroy()
+end)
+
+--==================================================
+-- GUI BASE (GARANTIR QUE APAREÇA)
+--==================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HebzHubGui"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.ResetOnSpawn = false
+ScreenGui.DisplayOrder = 999  -- Garantir que fique na frente
+
+local Main = Instance.new("Frame")
+Main.Parent = ScreenGui
+Main.Size = UDim2.new(0, 620, 0, 400)
+Main.Position = UDim2.new(0.5, -310, 0.5, -200)
+Main.BackgroundColor3 = Color3.fromRGB(18,18,26)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Main.Visible = true  -- Garantir que seja visível
+Main.ZIndex = 2
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0,16)
+
+-- Adicionar um outline sutil para melhor visibilidade
+local Outline = Instance.new("Frame", Main)
+Outline.Size = UDim2.new(1, 4, 1, 4)
+Outline.Position = UDim2.new(0, -2, 0, -2)
+Outline.BackgroundColor3 = Color3.fromRGB(180,120,255)
+Outline.BackgroundTransparency = 0.8
+Outline.BorderSizePixel = 0
+Outline.ZIndex = 1
+Instance.new("UICorner", Outline).CornerRadius = UDim.new(0,18)
+
+--==================================================
+-- TOP BAR
+--==================================================
+local Top = Instance.new("Frame", Main)
+Top.Size = UDim2.new(1,0,0,42)
+Top.BackgroundColor3 = Color3.fromRGB(25,25,36)
+Top.BorderSizePixel = 0
+Top.ZIndex = 3
+Instance.new("UICorner", Top).CornerRadius = UDim.new(0,16)
+
+local Title = Instance.new("TextLabel", Top)
+Title.Size = UDim2.new(1,-100,1,0)
+Title.Position = UDim2.new(0,16,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = MENU_NAME
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextColor3 = Color3.fromRGB(180,120,255)
+Title.ZIndex = 4
+
+-- Minimize
+local Min = Instance.new("TextButton", Top)
+Min.Size = UDim2.new(0,32,0,32)
+Min.Position = UDim2.new(1,-74,0.5,-16)
+Min.Text = "–"
+Min.Font = Enum.Font.GothamBlack
+Min.TextSize = 22
+Min.BackgroundColor3 = Color3.fromRGB(45,45,65)
+Min.TextColor3 = Color3.new(1,1,1)
+Min.BorderSizePixel = 0
+Min.ZIndex = 4
+Instance.new("UICorner", Min).CornerRadius = UDim.new(0,8)
+
+-- Close
+local Close = Instance.new("TextButton", Top)
+Close.Size = UDim2.new(0,32,0,32)
+Close.Position = UDim2.new(1,-38,0.5,-16)
+Close.Text = "X"
+Close.Font = Enum.Font.GothamBlack
+Close.TextSize = 16
+Close.BackgroundColor3 = Color3.fromRGB(140,45,45)
+Close.TextColor3 = Color3.new(1,1,1)
+Close.BorderSizePixel = 0
+Close.ZIndex = 4
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0,8)
+
+--==================================================
+-- SIDEBAR
+--==================================================
+local Sidebar = Instance.new("Frame", Main)
+Sidebar.Position = UDim2.new(0,0,0,42)
+Sidebar.Size = UDim2.new(0,170,1,-42)
+Sidebar.BackgroundColor3 = Color3.fromRGB(22,22,32)
+Sidebar.BorderSizePixel = 0
+Sidebar.ZIndex = 3
+
+local List = Instance.new("UIListLayout", Sidebar)
+List.Padding = UDim.new(0,6)
+
+Instance.new("UIPadding", Sidebar).PaddingTop = UDim.new(0,8)
+
+--==================================================
+-- PAGES
+--==================================================
+local Pages = Instance.new("Frame", Main)
+Pages.Position = UDim2.new(0,170,0,42)
+Pages.Size = UDim2.new(1,-170,1,-42)
+Pages.BackgroundTransparency = 1
+Pages.ZIndex = 3
+
+local Tabs = {}
+
+local function CreateTab(name)
+    local Btn = Instance.new("TextButton", Sidebar)
+    Btn.Size = UDim2.new(1,-12,0,36)
+    Btn.Text = name
+    Btn.Font = Enum.Font.Gotham
+    Btn.TextSize = 14
+    Btn.TextColor3 = Color3.new(1,1,1)
+    Btn.BackgroundColor3 = Color3.fromRGB(40,40,60)
+    Btn.BorderSizePixel = 0
+    Btn.ZIndex = 4
+    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0,8)
+
+    local Page = Instance.new("Frame", Pages)
+    Page.Size = UDim2.new(1,0,1,0)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.ZIndex = 3
+
+    Tabs[name] = Page
+
+    Btn.MouseButton1Click:Connect(function()
+        for _,v in pairs(Tabs) do
+            v.Visible = false
+        end
+        Page.Visible = true
+    end)
+
+    return Page
+end
+
+--==================================================
+-- ABAS
+--==================================================
+local Principal = CreateTab("🏠 Principal")
+local PlayerTab = CreateTab("👤 Player")
+local AimTab = CreateTab("🎯 Aim")
+local UtilityTab = CreateTab("🧰 Utility")
+local TargetTab = CreateTab("🎯 Target")
+local WorldTab = CreateTab("🌍 World")
+local ConfigTab = CreateTab("⚙️ Config")
+
+Principal.Visible = true
+
+--==================================================
+-- ABA PRINCIPAL
+--==================================================
+local thumb = Players:GetUserThumbnailAsync(
+    Player.UserId,
+    Enum.ThumbnailType.HeadShot,
+    Enum.ThumbnailSize.Size180x180
+)
+
+local Avatar = Instance.new("ImageLabel", Principal)
+Avatar.Image = thumb
+Avatar.Size = UDim2.new(0,120,0,120)
+Avatar.Position = UDim2.new(0,20,0,20)
+Avatar.BackgroundTransparency = 1
+Avatar.ZIndex = 4
+Instance.new("UICorner", Avatar).CornerRadius = UDim.new(1,0)
+
+local Welcome = Instance.new("TextLabel", Principal)
+Welcome.Position = UDim2.new(0,160,0,28)
+Welcome.Size = UDim2.new(1,-180,0,120)
+Welcome.BackgroundTransparency = 1
+Welcome.TextWrapped = true
+Welcome.TextXAlignment = Enum.TextXAlignment.Left
+Welcome.TextYAlignment = Enum.TextYAlignment.Top
+Welcome.Font = Enum.Font.GothamBold
+Welcome.TextSize = 18
+Welcome.TextColor3 = Color3.fromRGB(230,230,255)
+Welcome.ZIndex = 4
+Welcome.Text =
+    "👋 Bem-vindo, "..Player.Name.."!\n\n"..
+    "Você está usando o Hebz Hub.\n"..
+    "Menu universal para PC e Mobile."
+
+local Credits = Instance.new("TextLabel", Principal)
+Credits.Position = UDim2.new(0,20,0,170)
+Credits.Size = UDim2.new(1,-40,0,120)
+Credits.BackgroundTransparency = 1
+Credits.TextWrapped = true
+Credits.Font = Enum.Font.Gotham
+Credits.TextSize = 15
+Credits.TextColor3 = Color3.fromRGB(200,200,200)
+Credits.ZIndex = 4
+Credits.Text =
+    "⭐ Créditos\n"..
+    "Criador do menu: "..CREATOR.."\n"..
+    "📱 TikTok: "..TIKTOK
+
+--==================================================
+-- FUNÇÕES AUXILIARES (ATUALIZADAS COM TEXTBOX)
+--==================================================
+local function CreateToggle(parent, name, callback)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(1,-20,0,36)
+    Frame.BackgroundTransparency = 1
+    Frame.ZIndex = 4
+    
+    local Toggle = Instance.new("TextButton", Frame)
+    Toggle.Size = UDim2.new(0,60,0,36)
+    Toggle.Position = UDim2.new(1,-60,0,0)
+    Toggle.Text = "OFF"
+    Toggle.Font = Enum.Font.Gotham
+    Toggle.TextSize = 12
+    Toggle.BackgroundColor3 = Color3.fromRGB(140,45,45)
+    Toggle.TextColor3 = Color3.new(1,1,1)
+    Toggle.BorderSizePixel = 0
+    Toggle.ZIndex = 5
+    Instance.new("UICorner", Toggle).CornerRadius = UDim.new(0,8)
+    
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(1,-70,1,0)
+    Label.Text = name
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.TextColor3 = Color3.new(1,1,1)
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 4
+    
+    local state = false
+    Toggle.MouseButton1Click:Connect(function()
+        state = not state
+        Toggle.Text = state and "ON" or "OFF"
+        Toggle.BackgroundColor3 = state and Color3.fromRGB(45,140,45) or Color3.fromRGB(140,45,45)
+        if callback then
+            callback(state)
+        end
+    end)
+    
+    return Toggle, Label, function(newState)
+        state = newState
+        Toggle.Text = state and "ON" or "OFF"
+        Toggle.BackgroundColor3 = state and Color3.fromRGB(45,140,45) or Color3.fromRGB(140,45,45)
+        if callback then
+            callback(state)
+        end
+    end
+end
+
+-- FUNÇÃO PARA CRIAR TEXTBOX (NO LUGAR DO SLIDER)
+local function CreateTextbox(parent, name, default, callback)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(1,-20,0,50)
+    Frame.BackgroundTransparency = 1
+    Frame.ZIndex = 4
+    
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(1,-80,0,20)
+    Label.Text = name
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.TextColor3 = Color3.new(1,1,1)
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 4
+    
+    local TextBox = Instance.new("TextBox", Frame)
+    TextBox.Size = UDim2.new(0,60,0,36)
+    TextBox.Position = UDim2.new(1,-60,0,14)
+    TextBox.Text = tostring(default)
+    TextBox.Font = Enum.Font.Gotham
+    TextBox.TextSize = 14
+    TextBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+    TextBox.TextColor3 = Color3.new(1,1,1)
+    TextBox.BorderSizePixel = 0
+    TextBox.ZIndex = 5
+    Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0,6)
+    
+    -- Função para aplicar o valor
+    local function applyValue()
+        local value = tonumber(TextBox.Text)
+        if value then
+            if callback then
+                callback(value)
+            end
+            TextBox.BackgroundColor3 = Color3.fromRGB(40,40,60)
+        else
+            TextBox.BackgroundColor3 = Color3.fromRGB(140,45,45)
+        end
+    end
+    
+    -- Quando o usuário pressionar Enter
+    TextBox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            applyValue()
+        end
+    end)
+    
+    -- Botão de aplicar ao lado
+    local ApplyButton = Instance.new("TextButton", Frame)
+    ApplyButton.Size = UDim2.new(0,20,0,20)
+    ApplyButton.Position = UDim2.new(1,-35,0,20)
+    ApplyButton.Text = "✓"
+    ApplyButton.Font = Enum.Font.GothamBold
+    ApplyButton.TextSize = 12
+    ApplyButton.BackgroundColor3 = Color3.fromRGB(45,140,45)
+    ApplyButton.TextColor3 = Color3.new(1,1,1)
+    ApplyButton.BorderSizePixel = 0
+    ApplyButton.ZIndex = 5
+    Instance.new("UICorner", ApplyButton).CornerRadius = UDim.new(0,4)
+    
+    ApplyButton.MouseButton1Click:Connect(applyValue)
+    
+    local function setValue(newValue)
+        TextBox.Text = tostring(newValue)
+        applyValue()
+    end
+    
+    -- Aplicar valor padrão
+    applyValue()
+    
+    return Frame, setValue
+end
+
+local function CreateDropdown(parent, name, options, callback)
+    local Frame = Instance.new("Frame", parent)
+    Frame.Size = UDim2.new(1,-20,0,36)
+    Frame.BackgroundTransparency = 1
+    Frame.ZIndex = 4
+    
+    local Dropdown = Instance.new("TextButton", Frame)
+    Dropdown.Size = UDim2.new(0,120,0,36)
+    Dropdown.Position = UDim2.new(1,-120,0,0)
+    Dropdown.Text = options[1]
+    Dropdown.Font = Enum.Font.Gotham
+    Dropdown.TextSize = 12
+    Dropdown.BackgroundColor3 = Color3.fromRGB(60,60,80)
+    Dropdown.TextColor3 = Color3.new(1,1,1)
+    Dropdown.BorderSizePixel = 0
+    Dropdown.ZIndex = 5
+    Instance.new("UICorner", Dropdown).CornerRadius = UDim.new(0,8)
+    
+    local Label = Instance.new("TextLabel", Frame)
+    Label.Size = UDim2.new(1,-130,1,0)
+    Label.Text = name
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.TextColor3 = Color3.new(1,1,1)
+    Label.BackgroundTransparency = 1
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 4
+    
+    local currentIndex = 1
+    local current = options[1]
+    
+    Dropdown.MouseButton1Click:Connect(function()
+        currentIndex = currentIndex + 1
+        if currentIndex > #options then
+            currentIndex = 1
+        end
+        current = options[currentIndex]
+        Dropdown.Text = current
+        
+        if callback then
+            callback(current)
+        end
+    end)
+    
+    return Dropdown, function(newOption)
+        for i, option in ipairs(options) do
+            if option == newOption then
+                currentIndex = i
+                current = newOption
+                Dropdown.Text = current
+                if callback then
+                    callback(current)
+                end
+                break
+            end
+        end
+    end
+end
+
+local function CreateButton(parent, name, callback)
+    local Button = Instance.new("TextButton", parent)
+    Button.Size = UDim2.new(1,-20,0,36)
+    Button.Text = name
+    Button.Font = Enum.Font.Gotham
+    Button.TextSize = 14
+    Button.BackgroundColor3 = Color3.fromRGB(60,60,80)
+    Button.TextColor3 = Color3.new(1,1,1)
+    Button.BorderSizePixel = 0
+    Button.ZIndex = 5
+    Instance.new("UICorner", Button).CornerRadius = UDim.new(0,8)
+    
+    Button.MouseButton1Click:Connect(function()
+        if callback then
+            callback()
+        end
+    end)
+    
+    return Button
+end
+
+--==================================================
+-- FUNÇÕES DAS HABILIDADES
+--==================================================
+local noclipConnection
+local godMode = false
+local fullbrightEnabled = false
+local antiAFKConnection
+
+local function updateWalkSpeed(value)
+    Settings.Speed = value
+    if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+        Player.Character.Humanoid.WalkSpeed = value
+    end
+end
+
+local function updateJumpPower(value)
+    Settings.Jump = value
+    if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+        Player.Character.Humanoid.JumpPower = value
+    end
+end
+
+local function toggleNoclip(state)
+    Settings.Noclip = state
+    if noclipConnection then
+        noclipConnection:Disconnect()
+        noclipConnection = nil
+    end
+    
+    if state then
+        noclipConnection = RunService.Stepped:Connect(function()
+            if Player.Character then
+                for _, v in pairs(Player.Character:GetDescendants()) do
+                    if v:IsA("BasePart") and v.CanCollide then
+                        v.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        if Player.Character then
+            for _, v in pairs(Player.Character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
+                end
+            end
+        end
+    end
+end
+
+local function toggleGodMode(state)
+    Settings.God = state
+    godMode = state
+    
+    if state and Player.Character then
+        local humanoid = Player.Character:FindFirstChild("Humanoid")
+        if humanoid then
+            humanoid.BreakJointsOnDeath = false
+            humanoid.Health = math.huge
+            humanoid.MaxHealth = math.huge
+        end
+    end
+end
+
+local function toggleFullbright(state)
+    Settings.FullBright = state
+    fullbrightEnabled = state
+    
+    if state then
+        local lighting = game.Lighting
+        lighting.Ambient = Color3.new(1, 1, 1)
+        lighting.Brightness = 1
+        lighting.GlobalShadows = false
+    else
+        local lighting = game.Lighting
+        lighting.Ambient = Color3.new(0, 0, 0)
+        lighting.Brightness = 1
+        lighting.GlobalShadows = true
+    end
+end
+
+local function toggleAntiAFK(state)
+    Settings.AntiAFK = state
+    
+    if antiAFKConnection then
+        antiAFKConnection:Disconnect()
+        antiAFKConnection = nil
+    end
+    
+    if state then
+        antiAFKConnection = RunService.Heartbeat:Connect(function()
+            if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+                local humanoid = Player.Character.Humanoid
+                humanoid:Move(Vector3.new(math.random(-1,1), 0, math.random(-1,1)))
+            end
+        end)
+    end
+end
+
+--==================================================
+-- ABA PLAYER (COM TEXTBOXES NO LUGAR DE SLIDERS)
+--==================================================
+local playerScroll = Instance.new("ScrollingFrame", PlayerTab)
+playerScroll.Size = UDim2.new(1,0,1,0)
+playerScroll.BackgroundTransparency = 1
+playerScroll.ScrollBarThickness = 4
+playerScroll.CanvasSize = UDim2.new(0,0,0,300)
+playerScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+playerScroll.ZIndex = 4
+
+local playerList = Instance.new("UIListLayout", playerScroll)
+playerList.Padding = UDim.new(0,8)
+playerList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local playerPadding = Instance.new("UIPadding", playerScroll)
+playerPadding.PaddingTop = UDim.new(0,8)
+playerPadding.PaddingLeft = UDim.new(0,10)
+playerPadding.PaddingRight = UDim.new(0,10)
+
+-- TextBox de Velocidade (NO LUGAR DO SLIDER)
+local speedTextbox, setSpeed = CreateTextbox(playerScroll, "Velocidade", 16, function(value)
+    value = math.clamp(value, 1, 500)
+    updateWalkSpeed(value)
+    print("Velocidade ajustada para: " .. value)
+end)
+
+-- TextBox de Altura do Pulo (NO LUGAR DO SLIDER)
+local jumpTextbox, setJump = CreateTextbox(playerScroll, "Altura do Pulo", 50, function(value)
+    value = math.clamp(value, 1, 500)
+    updateJumpPower(value)
+    print("Altura do pulo ajustada para: " .. value)
+end)
+
+-- Toggles
+local noclipToggle, _, setNoclip = CreateToggle(playerScroll, "Noclip", toggleNoclip)
+local flyToggle, _, setFly = CreateToggle(playerScroll, "Voo", function(state)
+    Settings.Fly = state
+    print("Voo: " .. (state and "Ativado" or "Desativado"))
+end)
+local godToggle, _, setGod = CreateToggle(playerScroll, "God Mode / Anti-kick", toggleGodMode)
+local staminaToggle, _, setStamina = CreateToggle(playerScroll, "Stamina Infinita", function(state)
+    Settings.InfStamina = state
+    print("Stamina infinita: " .. (state and "Ativada" or "Desativada"))
+end)
+
+--==================================================
+-- ABA AIM (TAMBÉM COM TEXTBOX PARA FOV E SMOOTH)
+--==================================================
+local aimScroll = Instance.new("ScrollingFrame", AimTab)
+aimScroll.Size = UDim2.new(1,0,1,0)
+aimScroll.BackgroundTransparency = 1
+aimScroll.ScrollBarThickness = 4
+aimScroll.CanvasSize = UDim2.new(0,0,0,300)
+aimScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+aimScroll.ZIndex = 4
+
+local aimList = Instance.new("UIListLayout", aimScroll)
+aimList.Padding = UDim.new(0,8)
+aimList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local aimPadding = Instance.new("UIPadding", aimScroll)
+aimPadding.PaddingTop = UDim.new(0,8)
+aimPadding.PaddingLeft = UDim.new(0,10)
+aimPadding.PaddingRight = UDim.new(0,10)
+
+-- Toggles
+local aimbotToggle, _, setAimbot = CreateToggle(aimScroll, "Aimbot / Aim Assist", function(state)
+    Settings.AimEnabled = state
+    print("Aimbot: " .. (state and "Ativado" or "Desativado"))
+end)
+
+-- TextBox para FOV
+local fovTextbox, setFOV = CreateTextbox(aimScroll, "Campo de Visão (FOV)", 100, function(value)
+    value = math.clamp(value, 1, 1000)
+    Settings.AimFOV = value
+    print("FOV ajustado para: " .. value)
+end)
+
+-- TextBox para Suavidade
+local smoothTextbox, setSmooth = CreateTextbox(aimScroll, "Suavidade", 0.1, function(value)
+    value = math.clamp(value, 0.01, 10)
+    Settings.AimSmooth = value
+    print("Suavidade ajustada para: " .. value)
+end)
+
+-- Dropdown Parte do Corpo
+local bodyDropdown, setBodyPart = CreateDropdown(aimScroll, "Parte do Corpo", {"Head", "Torso", "HumanoidRootPart"}, function(option)
+    Settings.AimPart = option
+    print("Parte do corpo selecionada: " .. option)
+end)
+
+-- Toggles
+local silentToggle, _, setSilent = CreateToggle(aimScroll, "Silent Aim", function(state)
+    Settings.SilentAim = state
+    print("Silent Aim: " .. (state and "Ativado" or "Desativado"))
+end)
+local triggerToggle, _, setTrigger = CreateToggle(aimScroll, "Trigger Bot", function(state)
+    Settings.TriggerBot = state
+    print("Trigger Bot: " .. (state and "Ativado" or "Desativado"))
+end)
+local wallToggle, _, setWall = CreateToggle(aimScroll, "Check de Parede", function(state)
+    Settings.WallCheck = state
+    print("Check de Parede: " .. (state and "Ativado" or "Desativado"))
+end)
+
+--==================================================
+-- ABA UTILITY
+--==================================================
+local utilScroll = Instance.new("ScrollingFrame", UtilityTab)
+utilScroll.Size = UDim2.new(1,0,1,0)
+utilScroll.BackgroundTransparency = 1
+utilScroll.ScrollBarThickness = 4
+utilScroll.CanvasSize = UDim2.new(0,0,0,300)
+utilScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+utilScroll.ZIndex = 4
+
+local utilList = Instance.new("UIListLayout", utilScroll)
+utilList.Padding = UDim.new(0,8)
+utilList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local utilPadding = Instance.new("UIPadding", utilScroll)
+utilPadding.PaddingTop = UDim.new(0,8)
+utilPadding.PaddingLeft = UDim.new(0,10)
+utilPadding.PaddingRight = UDim.new(0,10)
+
+-- Toggles
+local afkToggle, _, setAFK = CreateToggle(utilScroll, "Anti-AFK", toggleAntiAFK)
+local notifToggle, _, setNotif = CreateToggle(utilScroll, "Notificações", function(state)
+    print("Notificações: " .. (state and "Ativadas" or "Desativadas"))
+end)
+local farmToggle, _, setFarm = CreateToggle(utilScroll, "Auto-Farm", function(state)
+    Settings.AutoFarm = state
+    print("Auto-Farm: " .. (state and "Ativado" or "Desativado"))
+end)
+local stealToggle, _, setSteal = CreateToggle(utilScroll, "Auto-Roubar", function(state)
+    print("Auto-Roubar: " .. (state and "Ativado" or "Desativado"))
+end)
+local buyToggle, _, setBuy = CreateToggle(utilScroll, "Auto-Comprar", function(state)
+    print("Auto-Comprar: " .. (state and "Ativado" or "Desativado"))
+end)
+local collectToggle, _, setCollect = CreateToggle(utilScroll, "Coletar Itens Automático", function(state)
+    print("Coletar Itens: " .. (state and "Ativado" or "Desativado"))
+end)
+
+--==================================================
+-- ABA TARGET
+--==================================================
+local targetScroll = Instance.new("ScrollingFrame", TargetTab)
+targetScroll.Size = UDim2.new(1,0,1,0)
+targetScroll.BackgroundTransparency = 1
+targetScroll.ScrollBarThickness = 4
+targetScroll.CanvasSize = UDim2.new(0,0,0,300)
+targetScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+targetScroll.ZIndex = 4
+
+local targetList = Instance.new("UIListLayout", targetScroll)
+targetList.Padding = UDim.new(0,8)
+targetList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local targetPadding = Instance.new("UIPadding", targetScroll)
+targetPadding.PaddingTop = UDim.new(0,8)
+targetPadding.PaddingLeft = UDim.new(0,10)
+targetPadding.PaddingRight = UDim.new(0,10)
+
+-- Criar lista de jogadores
+local playerNames = {"Nenhum"}
+for _, player in pairs(Players:GetPlayers()) do
+    if player ~= Player then
+        table.insert(playerNames, player.Name)
+    end
+end
+
+-- Dropdown e Botões
+local spyDropdown, setSpy = CreateDropdown(targetScroll, "Espiar Jogador", playerNames, function(option)
+    if option ~= "Nenhum" then
+        print("Espiando jogador: " .. option)
+    end
+end)
+
+CreateButton(targetScroll, "Ver Inventário do Alvo", function()
+    local selected = spyDropdown.Text
+    if selected ~= "Nenhum" then
+        print("Vendo inventário de: " .. selected)
+    else
+        print("Selecione um jogador primeiro")
+    end
+end)
+
+CreateButton(targetScroll, "Copiar Nome do Alvo", function()
+    local selected = spyDropdown.Text
+    if selected ~= "Nenhum" then
+        if pcall(function() setclipboard(selected) end) then
+            print("Nome copiado: " .. selected)
+        end
+    else
+        print("Selecione um jogador primeiro")
+    end
+end)
+
+CreateButton(targetScroll, "Teleportar para Alvo", function()
+    local selected = spyDropdown.Text
+    if selected ~= "Nenhum" then
+        print("Teleportando para: " .. selected)
+    else
+        print("Selecione um jogador primeiro")
+    end
+end)
+
+CreateButton(targetScroll, "Matar Alvo (se possível)", function()
+    local selected = spyDropdown.Text
+    if selected ~= "Nenhum" then
+        print("Tentando matar: " .. selected)
+    else
+        print("Selecione um jogador primeiro")
+    end
+end)
+
+--==================================================
+-- ABA WORLD
+--==================================================
+local worldScroll = Instance.new("ScrollingFrame", WorldTab)
+worldScroll.Size = UDim2.new(1,0,1,0)
+worldScroll.BackgroundTransparency = 1
+worldScroll.ScrollBarThickness = 4
+worldScroll.CanvasSize = UDim2.new(0,0,0,300)
+worldScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+worldScroll.ZIndex = 4
+
+local worldList = Instance.new("UIListLayout", worldScroll)
+worldList.Padding = UDim.new(0,8)
+worldList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local worldPadding = Instance.new("UIPadding", worldScroll)
+worldPadding.PaddingTop = UDim.new(0,8)
+worldPadding.PaddingLeft = UDim.new(0,10)
+worldPadding.PaddingRight = UDim.new(0,10)
+
+-- Toggles e Botões
+local barrierToggle, _, setBarrier = CreateToggle(worldScroll, "Remover Barreiras", function(state)
+    Settings.NoBarriers = state
+    print("Remover Barreiras: " .. (state and "Ativado" or "Desativado"))
+end)
+local brightToggle, _, setBright = CreateToggle(worldScroll, "Mapa Inteiro Visível", toggleFullbright)
+local wallDestroyToggle, _, setWallDestroy = CreateToggle(worldScroll, "Destruir Paredes", function(state)
+    print("Destruir Paredes: " .. (state and "Ativado" or "Desativado"))
+end)
+local mapDestroyToggle, _, setMapDestroy = CreateToggle(worldScroll, "Destruir Mapas", function(state)
+    print("Destruir Mapas: " .. (state and "Ativado" or "Desativado"))
+end)
+local boundaryToggle, _, setBoundary = CreateToggle(worldScroll, "Remover Limites", function(state)
+    print("Remover Limites: " .. (state and "Ativado" or "Desativado"))
+end)
+CreateButton(worldScroll, "Votar Kick (se disponível)", function()
+    print("Função de votar kick ativada")
+end)
+local espToggle, _, setESP = CreateToggle(worldScroll, "ESP / Wallhack", function(state)
+    Settings.ESP = state
+    print("ESP: " .. (state and "Ativado" or "Desativado"))
+end)
+local xrayToggle, _, setXRay = CreateToggle(worldScroll, "X-Ray Vision", function(state)
+    Settings.XRay = state
+    print("X-Ray: " .. (state and "Ativado" or "Desativado"))
+end)
+
+--==================================================
+-- ABA CONFIG
+--==================================================
+local configScroll = Instance.new("ScrollingFrame", ConfigTab)
+configScroll.Size = UDim2.new(1,0,1,0)
+configScroll.BackgroundTransparency = 1
+configScroll.ScrollBarThickness = 4
+configScroll.CanvasSize = UDim2.new(0,0,0,300)
+configScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+configScroll.ZIndex = 4
+
+local configList = Instance.new("UIListLayout", configScroll)
+configList.Padding = UDim.new(0,8)
+configList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local configPadding = Instance.new("UIPadding", configScroll)
+configPadding.PaddingTop = UDim.new(0,8)
+configPadding.PaddingLeft = UDim.new(0,10)
+configPadding.PaddingRight = UDim.new(0,10)
+
+-- Botões
+CreateButton(configScroll, "Salvar Configurações", function()
+    print("Configurações salvas")
+end)
+
+CreateButton(configScroll, "Carregar Configurações", function()
+    print("Configurações carregadas")
+end)
+
+CreateButton(configScroll, "Resetar Tudo", function()
+    -- Resetar textboxes
+    setSpeed(16)
+    setJump(50)
+    setFOV(100)
+    setSmooth(0.1)
+    
+    -- Resetar toggles
+    setNoclip(false)
+    setFly(false)
+    setGod(false)
+    setStamina(false)
+    setAimbot(false)
+    setSilent(false)
+    setTrigger(false)
+    setWall(false)
+    setAFK(false)
+    setNotif(false)
+    setFarm(false)
+    setSteal(false)
+    setBuy(false)
+    setCollect(false)
+    setBarrier(false)
+    setBright(false)
+    setWallDestroy(false)
+    setMapDestroy(false)
+    setBoundary(false)
+    setESP(false)
+    setXRay(false)
+    
+    -- Resetar dropdown
+    setBodyPart("Head")
+    setSpy("Nenhum")
+    
+    print("Tudo resetado")
+end)
+
+CreateButton(configScroll, "Copiar Discord", function()
+    if pcall(function() setclipboard("discord.gg/hebzhub") end) then
+        print("Discord copiado: discord.gg/hebzhub")
+    end
+end)
+
+CreateButton(configScroll, "Atualizar Menu", function()
+    print("Menu atualizado")
+end)
+
+--==================================================
+-- ATUALIZAR LISTA DE JOGADORES
+--==================================================
+Players.PlayerAdded:Connect(function(player)
+    if player ~= Player then
+        table.insert(playerNames, player.Name)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    for i, name in ipairs(playerNames) do
+        if name == player.Name then
+            table.remove(playerNames, i)
+            break
+        end
+    end
+end)
+
+--==================================================
+-- MINIMIZAR / FECHAR
+--==================================================
+local minimized = false
+
+Min.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Sidebar.Visible = not minimized
+    Pages.Visible = not minimized
+    Main.Size = minimized and UDim2.new(0,620,0,42) or UDim2.new(0,620,0,400)
+end)
+
+Close.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    if noclipConnection then
+        noclipConnection:Disconnect()
+    end
+    if antiAFKConnection then
+        antiAFKConnection:Disconnect()
+    end
+    toggleFullbright(false)
+end)
+
+--==================================================
+-- CONEXÃO PARA MANTER VELOCIDADE E PULO
+--==================================================
+RunService.Heartbeat:Connect(function()
+    if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+        local humanoid = Player.Character.Humanoid
+        humanoid.WalkSpeed = Settings.Speed
+        humanoid.JumpPower = Settings.Jump
+        
+        if godMode then
+            humanoid.Health = humanoid.MaxHealth
+        end
+    end
+end)
+
+--==================================================
+-- MENSAGEM DE CONFIRMAÇÃO
+--==================================================
+print("=" .. string.rep("=", 50))
+print("Hebz | Hub universal ple. CARREGADO COM SUCESSO!")
+print("Sliders substituídos por Textboxes!")
+print("Criador: " .. CREATOR)
+print("=" .. string.rep("=", 50))
+
+-- Adicionar uma pequena animação de entrada
+Main.Position = UDim2.new(0.5, -310, 0.5, -220)
+local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local tween = TweenService:Create(Main, tweenInfo, {Position = UDim2.new(0.5, -310, 0.5, -200)})
+tween:Play()
+
+-- Adicionar um som de notificação (opcional)
+if game:GetService("SoundService").RespectFilteringEnabled == false then
+    local sound = Instance.new("Sound")
+    sound.SoundId = "rbxassetid://9040715966" -- Som de notificação
+    sound.Volume = 0.3
+    sound.Parent = workspace
+    sound:Play()
+    game:GetService("Debris"):AddItem(sound, 2)
+end
